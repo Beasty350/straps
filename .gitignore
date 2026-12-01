@@ -47,3 +47,14 @@ next-env.d.ts
 *.archive
 *.dump
 *.bak
+
+# docker & project config (uncomment/keep only if you want local overrides ignored)
+docker-compose.yml
+.dockerignore
+Dockerfile
+next.config.ts
+prisma.config.ts
+eslint.config.mjs
+postcss.config.mjs
+debug_menu.js
+integrated.js

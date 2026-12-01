@@ -1,5 +1,5 @@
 // Do NOT import MongoClient at the top level
-const uri = process.env.MONGODB_URI || "mongodb://localhost:27017";
+const uri = process.env.MONGODB_URI;
 
 let clientPromise: Promise<any>;
 

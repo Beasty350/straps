@@ -1,7 +1,7 @@
 const { MongoClient } = require('mongodb');
 
 // Use your unauthenticated fallback or your .env credentials
-const MONGO_URI = process.env.MONGODB_URI || "mongodb://straps_mongo:27017/straps_sensor_data";
+const MONGO_URI = process.env.MONGODB_URI;
 
 async function migrate() {
     const client = new MongoClient(MONGO_URI);
