@@ -1,20 +1,20 @@
 # Issue Template
 
-## Masalah
+## Problem
 
-Jelaskan gejala dan alur yang terdampak.
+Describe the symptom and affected workflow.
 
-## Lingkungan
+## Environment
 
-- Versi atau commit
-- Browser dan perangkat
-- Mode sesi atau role aplikasi
-- Konfigurasi relevan tanpa rahasia
+- Version or commit
+- Browser and device
+- Session mode or application role
+- Relevant configuration with secrets removed
 
-## Langkah dan hasil
+## Steps and results
 
-1. Tuliskan langkah untuk bug biasa pada lingkungan uji.
-2. Catat hasil yang diharapkan dan hasil aktual.
-3. Lampirkan log atau gambar yang telah disunting untuk melindungi data pribadi.
+1. List the steps for an ordinary bug in a test environment.
+2. Record the expected and actual outcomes.
+3. Attach logs or images with personal data redacted.
 
-Untuk temuan keamanan, hubungi pengelola secara privat.
+Report security concerns privately to a maintainer.

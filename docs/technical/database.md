@@ -1,13 +1,13 @@
 # Database
 
-STRAPS memakai dua database dengan pembagian tugas yang jelas:
+STRAPS uses two databases.
 
-| Database | Fungsi | Akses |
+| Database | Purpose | Access |
 | --- | --- | --- |
-| **PostgreSQL 16** | Data terstruktur: akun, relasi Coach–Client, menu, rekap sesi, log aktivitas, feedback | Prisma ORM (`prisma/schema.prisma`) |
-| **MongoDB 6** (`straps_sensor_data`) | Data besar/semi-terstruktur: ringkasan sesi dan telemetri mentah | Driver `mongodb` (`lib/mongodb/mongodb.ts`) |
+| **PostgreSQL 16** | Structured data including accounts, Coach–Client links, menus, recaps, activity logs, and feedback | Prisma ORM (`prisma/schema.prisma`) |
+| **MongoDB 6** (`straps_sensor_data`) | Large or semi-structured session summaries and raw telemetry | Driver `mongodb` (`lib/mongodb/mongodb.ts`) |
 
-Penghubung keduanya: kolom `UserRecap.mongodbId` ↔ `_id` dokumen di `session_summaries`.
+`UserRecap.mongodbId` points to the document `_id` in `session_summaries`.
 
 ## 🗺️ Entity Relationship Diagram (ERD)
 
@@ -15,11 +15,11 @@ Penghubung keduanya: kolom `UserRecap.mongodbId` ↔ `_id` dokumen di `session_s
 erDiagram
     USER ||--o{ USER : "coach -> clients"
     USER ||--o{ TRAINING_MENU : "author"
-    USER |o--o{ TRAINING_MENU : "client penerima"
-    USER ||--o{ USER_RECAP : "memiliki"
-    TRAINING_MENU |o--o{ USER_RECAP : "dijalankan"
-    USER ||--o{ ACTIVITY_LOG : "menghasilkan"
-    USER ||--o| SYSTEM_FEEDBACK : "memberi"
+    USER |o--o{ TRAINING_MENU : "assigned client"
+    USER ||--o{ USER_RECAP : "owns"
+    TRAINING_MENU |o--o{ USER_RECAP : "used for"
+    USER ||--o{ ACTIVITY_LOG : "generates"
+    USER ||--o| SYSTEM_FEEDBACK : "submits"
     USER_RECAP }o..o| MONGO_SESSION_SUMMARY : "mongodbId"
     MONGO_SESSION_SUMMARY ||--o| MONGO_RAW_TELEMETRY : "sessionId"
 
@@ -87,65 +87,65 @@ erDiagram
     }
 ```
 
-## 📋 Gambaran Umum Database
+## 📋 Database Overview
 
-### Entitas Utama
+### Main Entities
 
-| Entitas | Tabel/Koleksi | Fungsi |
+| Entity | Table or Collection | Purpose |
 | --- | --- | --- |
-| User | `User` | Akun semua peran; menyimpan peran, status, relasi Coach, dan data TOTP |
-| TrainingMenu | `TrainingMenu` | Program latihan yang dibuat Coach |
-| UserRecap | `UserRecap` | Rekap sesi latihan per pengguna |
-| ActivityLog | `ActivityLog` | Log hasil Live Monitor |
-| SystemFeedback | `SystemFeedback` | Satu feedback per pengguna |
-| session_summaries | MongoDB | Ringkasan ringan per sesi |
-| raw_telemetry | MongoDB | Data mentah per sesi (sudut, sampel HR) |
+| User | `User` | Accounts, roles, statuses, Coach links, and TOTP data |
+| TrainingMenu | `TrainingMenu` | Coach-authored training program |
+| UserRecap | `UserRecap` | Session recap per user |
+| ActivityLog | `ActivityLog` | Live Monitor activity log |
+| SystemFeedback | `SystemFeedback` | One feedback record per user |
+| session_summaries | MongoDB | Lightweight per-session summary |
+| raw_telemetry | MongoDB | Raw session data including angles and HR samples |
 
-### Ringkasan Hubungan
+### Relationships
 
-| Relasi | Kardinalitas | Keterangan |
+| Relationship | Cardinality | Notes |
 | --- | --- | --- |
-| User (Coach) → User (Client) | 1 : N | Self-relation lewat `coachId` |
-| User → TrainingMenu (author) | 1 : N | Coach pembuat menu |
-| User → TrainingMenu (client) | 1 : N (opsional) | Menu khusus client; `null` = untuk semua client |
-| User → UserRecap | 1 : N | Rekap milik pengguna |
-| TrainingMenu → UserRecap | 1 : N (opsional) | `menuId` null untuk Free Style, ROM, Gait, dan sesi lain tanpa menu |
+| User (Coach) → User (Client) | 1 : N | Self-relation through `coachId` |
+| User → TrainingMenu (author) | 1 : N | Coach who authored the menu |
+| User → TrainingMenu (client) | 1 : N (optional) | Client-specific menu. `null` makes it available to all assigned clients. |
+| User → UserRecap | 1 : N | User's recaps |
+| TrainingMenu → UserRecap | 1 : N (optional) | `menuId` Null for Free Style, ROM, Gait, and other sessions without a menu |
 | User → ActivityLog | 1 : N | |
-| User → SystemFeedback | 1 : 0..1 | `userId` unik; cascade delete |
-| UserRecap ↔ session_summaries | 1 : 0..1 | Via `mongodbId` unik |
+| User → SystemFeedback | 1 : 0..1 | Unique `userId` with cascade delete |
+| UserRecap ↔ session_summaries | 1 : 0..1 | Through unique `mongodbId` |
 
-## 🗃️ Struktur Tabel (PostgreSQL)
+## 🗃️ Table Structure (PostgreSQL)
 
 ### User
 
-| Kolom | Tipe | Constraint | Keterangan |
+| Column | Type | Constraint | Notes |
 | --- | --- | --- | --- |
-| id | String | PK | ID kustom (mis. `C00001`, `U00001`, `DEMO-GUEST`) |
+| id | String | PK | Custom ID (e.g. `C00001`, `U00001`, `DEMO-GUEST`) |
 | email | String? | UNIQUE | |
-| password | String? | | Hash bcrypt |
+| password | String? | | bcrypt hash |
 | name | String | NOT NULL | |
 | birthDate | DateTime? | | |
 | gender | String? | | |
 | role | String | NOT NULL | `ADMIN` / `COACH` / `CLIENT` |
 | status | String | default `ACTIVE` | `ACTIVE` / `SUSPENDED` |
-| coachId | String? | FK → User.id | Coach pembimbing |
-| totpSecret | String? | | Rahasia TOTP |
+| coachId | String? | FK → User.id | Assigned Coach |
+| totpSecret | String? | | TOTP secret |
 | totpEnabled | Boolean | default false | |
-| isAdminCreated | Boolean | default false | Dibuat oleh Admin/seed |
+| isAdminCreated | Boolean | default false | Created by Admin or seed |
 | createdAt | DateTime | default now() | |
 
 ### TrainingMenu
 
-| Kolom | Tipe | Constraint | Keterangan |
+| Column | Type | Constraint | Notes |
 | --- | --- | --- | --- |
 | id | String | PK, cuid() | |
 | name | String | default "Custom Program" | |
 | authorId | String | FK → User.id | Coach |
-| clientId | String? | FK → User.id | Target client; null = semua |
+| clientId | String? | FK → User.id | Target Client. Null means all assigned Clients. |
 | exerciseList | Json | NOT NULL | Array per set |
 | createdAt | DateTime | default now() | |
 
-Contoh `exerciseList`:
+Example `exerciseList`
 
 ```json
 [
@@ -156,98 +156,98 @@ Contoh `exerciseList`:
 
 ### UserRecap
 
-| Kolom | Tipe | Constraint | Keterangan |
+| Column | Type | Constraint | Notes |
 | --- | --- | --- | --- |
 | id | String | PK, cuid() | |
 | userId | String | FK → User.id | |
-| menuId | String? | FK → TrainingMenu.id | null untuk Free Style, ROM, Gait, dan sesi lain tanpa menu |
-| sessionSummary | Json | | Ringkasan sesi; juga memuat ringkasan LLM bila dibuat |
+| menuId | String? | FK → TrainingMenu.id | Null for Free Style, ROM, Gait, and other sessions without a menu |
+| sessionSummary | Json | | Session summary with the LLM summary when generated |
 | isCompleted | Boolean | default false | |
-| sessionDuration | Int | default 0 | Detik |
+| sessionDuration | Int | default 0 | Seconds |
 | completedAt | DateTime | default now() | |
-| mongodbId | String? | UNIQUE | `_id` dokumen `session_summaries` |
+| mongodbId | String? | UNIQUE | Document `_id` in `session_summaries` |
 
 ### ActivityLog
 
-| Kolom | Tipe | Constraint | Keterangan |
+| Column | Type | Constraint | Notes |
 | --- | --- | --- | --- |
 | id | String | PK, cuid() | |
 | userId | String | FK → User.id | |
 | timeStamp | DateTime | default now() | |
 | status | String? | | Standing / Sitting / Fall Detected |
-| confidence | String? | | Probabilitas model |
-| details | Json? | | Data tambahan |
+| confidence | String? | | Model probability |
+| details | Json? | | Additional data |
 
 ### SystemFeedback
 
-| Kolom | Tipe | Constraint | Keterangan |
+| Column | Type | Constraint | Notes |
 | --- | --- | --- | --- |
 | id | String | PK, cuid() | |
-| userId | String | UNIQUE, FK → User.id (cascade) | Satu feedback per pengguna |
-| commentary | String (Text) | NOT NULL | Handler menyimpan JSON sebagai teks, termasuk komentar dan rincian rating kategori |
-| rating | Int? | | Rata-rata rating kategori numerik, dibulatkan |
+| userId | String | UNIQUE, FK → User.id (cascade) | One feedback record per user |
+| commentary | String (Text) | NOT NULL | Stores JSON as text with commentary and category rating breakdown |
+| rating | Int? | | Rounded mean of numeric category ratings |
 | createdAt, updatedAt | DateTime | | |
 | (index) | | `@@index([userId])` | |
 
-## 🍃 Koleksi MongoDB (`straps_sensor_data`)
+## 🍃 MongoDB Collections (`straps_sensor_data`)
 
-| Koleksi | Isi | Ditulis melalui |
+| Collection | Contents | Written via |
 | --- | --- | --- |
-| `session_summaries` | `userId`, `created_at`, `exercise_summary[]` (nama latihan, repsDone, correctReps, repsImprovement, weight, score, `ui_summary` {total_frames, duration_seconds}, `precalculatedMetrics` {jointStats[]}), `heart_rate_summary` {avg, min, max} | `POST /api/recap` |
-| `raw_telemetry` | `sessionId` (→ `session_summaries._id`), `exercise_data[]` (sampel sudut mentah), sampel detak jantung | `POST /api/recap` |
-| `raw_pose_streams` | Koleksi lama sebelum pemisahan ringkasan dan telemetri | Sumber migrasi untuk `scripts/mongodb_split.js` |
+| `session_summaries` | `userId`, `created_at`, `exercise_summary[]` (exercise name, repsDone, correctReps, repsImprovement, weight, score, `ui_summary` {total_frames, duration_seconds}, `precalculatedMetrics` {jointStats[]}), `heart_rate_summary` {avg, min, max} | `POST /api/recap` |
+| `raw_telemetry` | `sessionId` (→ `session_summaries._id`), `exercise_data[]` (raw angle samples), heart rate samples | `POST /api/recap` |
+| `raw_pose_streams` | Legacy collection from before summaries and telemetry were split | Migration source for `scripts/mongodb_split.js` |
 
-Training, Free Style, ROM, Gait, dan demo landing menulis melalui `POST /api/recap/session`. Handler `POST /api/recap` juga tersedia untuk penyimpanan latihan.
+Training, Free Style, ROM, Gait, and the landing-page demo save through `POST /api/recap/session`. `POST /api/recap` also supports exercise sessions.
 
-| Data tambahan | Koleksi |
+| Additional data | Collection |
 | --- | --- |
-| `gait_summary`, `rom_summary`, analisis zona HR bila tersedia | `session_summaries` |
+| `gait_summary`, `rom_summary`, heart rate zone analysis when available | `session_summaries` |
 | `userId`, `gait_data`, `rom_data`, `heart_rate_samples` | `raw_telemetry` |
 
-Endpoint menyimpan ringkasan lalu telemetri ke MongoDB, kemudian membuat `UserRecap` di PostgreSQL. Kegagalan setelah salah satu penulisan dapat meninggalkan data parsial. Untuk ROM/Gait, `menuId` kosong dan status selesai serta durasi mengikuti nilai default bila `sessionSummary` tidak dikirim.
+The endpoint writes the summary, then telemetry to MongoDB, and creates a `UserRecap` in PostgreSQL. A failure after a write can leave partial data. For ROM and Gait, `menuId` is null. Completion status and duration use their defaults if `sessionSummary` is omitted.
 
-Skrip `scripts/mongodb_split.js` mempertahankan `_id` lama pada ringkasan dan memakainya sebagai `sessionId` pada telemetri. Skrip memakai insert dan perlu dicek sebelum diulang pada koleksi yang sudah berisi data.
+`scripts/mongodb_split.js` preserves the old `_id` on the summary and uses it as the telemetry `sessionId`. It inserts documents, so check existing collection contents before rerunning it.
 
-## 🔗 Relasi Antar Entitas
+## 🔗 Entity Relationships
 
 ### User → User (Coach–Client)
-Seorang Client memiliki maksimal satu Coach (`coachId`). Coach dapat membimbing banyak Client. Penautan dilakukan lewat `POST /api/coach/link-client`.
+A Client may have at most one Coach (`coachId`). A Coach can support multiple Clients. Links are created through `POST /api/coach/link-client`.
 
 ### User → TrainingMenu
-- Sebagai **author**: Coach yang membuat menu.
-- Sebagai **client**: penerima khusus. Jika `clientId` null, menu terlihat oleh semua Client binaan Coach tersebut.
+- The **author** is the Coach who creates the menu.
+- The **client** is the designated recipient. A null `clientId` makes the menu visible to all Clients assigned to the Coach.
 
 ### User → UserRecap → TrainingMenu
-Setiap sesi menghasilkan satu `UserRecap`. `menuId` terisi bila sesi berasal dari menu Coach.
+Each saved session creates one `UserRecap`. Sessions based on a Coach's menu include `menuId`.
 
 ### UserRecap ↔ MongoDB
-`mongodbId` menghubungkan rekap dengan ringkasan di Mongo. Saat login Client, `syncRecapsFromMongo` membuat `UserRecap` untuk dokumen Mongo yang belum punya pasangan. Menghapus recap juga menghapus dokumen `session_summaries` dan `raw_telemetry` terkait.
+`mongodbId` links the recap to its MongoDB summary. At Client login, `syncRecapsFromMongo` creates missing `UserRecap` rows for MongoDB summaries. Deleting a recap also attempts to delete its associated `session_summaries` and `raw_telemetry` documents.
 
 ### User → SystemFeedback
-Satu-ke-satu; dihapus otomatis saat user dihapus.
+One-to-one. Deleting the user cascades to the feedback.
 
-> **Perhatian integritas:** `TrainingMenu`, `UserRecap`, dan `ActivityLog` tidak memiliki `onDelete: Cascade`. Menghapus User yang masih memiliki data tersebut akan gagal karena batasan foreign key kecuali data terkait dihapus lebih dulu. **[Verifikasi di lingkungan Anda]**
+Required relations from `TrainingMenu`, `UserRecap`, and `ActivityLog` lack `onDelete: Cascade`. Foreign keys can prevent user deletion while related records exist. Verify against the deployed schema.
 
 ## 🌱 Seed Data
 
-`prisma/seed.ts` membuat:
+Accounts created by `prisma/seed.ts`
 
-| ID | Peran | Tujuan |
+| ID | Role | Purpose |
 | --- | --- | --- |
-| `DEMO-GUEST` | CLIENT | Akun tamu untuk demo landing page tanpa login |
-| `C00001` | COACH | Coach contoh |
-| `U00001` | CLIENT | Client contoh |
+| `DEMO-GUEST` | CLIENT | Guest account for the signed-out landing page demo |
+| `C00001` | COACH | Sample Coach |
+| `U00001` | CLIENT | Sample Client |
 
-Jalankan: `npx prisma db seed`.
+Run `npx prisma db seed`.
 
 ## 💾 Backup
 
-| Berkas | Isi |
+| File | Contents |
 | --- | --- |
-| `straps_postgres_backup.sql` | Nama contoh untuk dump PostgreSQL yang dibuat operator |
-| `straps_mongo_backup.archive` | Arsip MongoDB (`mongodump --archive`) |
+| `straps_postgres_backup.sql` | Example filename for an operator-created PostgreSQL dump |
+| `straps_mongo_backup.archive` | MongoDB archive (`mongodump --archive`) |
 
-Perintah contoh:
+Example commands
 
 ```bash
 # Backup

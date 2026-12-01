@@ -1,11 +1,11 @@
 # Analytics
 
-| Data | Ukuran yang tersedia | Sumber |
+| Data | Available metrics | Source |
 | --- | --- | --- |
-| Latihan | Repetisi, skor form, beban, durasi, sudut | `UserRecap`, `session_summaries`, `raw_telemetry` |
-| ROM | Sudut terkini dan ekstrem per sendi/sisi | `rom_summary`, `rom_data` |
-| Gait | Langkah, cadence, panjang langkah, kecepatan, simetri, stabilitas | `gait_summary`, `gait_data` |
-| HR | BPM, min/max/rata-rata, dan zona jika syarat data terpenuhi | `heart_rate_summary`, `heart_rate_samples` |
-| Live Monitor | Status klasifikasi dan catatan alarm | `ActivityLog` |
+| Exercise | Reps, form score, load, duration, and angles | `UserRecap`, `session_summaries`, `raw_telemetry` |
+| ROM | Current and extreme angles by joint and side | `rom_summary`, `rom_data` |
+| Gait | Steps, cadence, step length, speed, symmetry, and stability | `gait_summary`, `gait_data` |
+| HR | BPM, min/max/mean, and zones when input data is sufficient | `heart_rate_summary`, `heart_rate_samples` |
+| Live Monitor | Activity classes and alarm records | `ActivityLog` |
 
-Hubungkan recap ke Mongo melalui `mongodbId`. Periksa mode sesi, satuan, nilai kosong, dan kelengkapan telemetri sebelum agregasi. Akurasi, precision/recall, dan confusion matrix XGBoost belum tercatat. Gunakan [Testing](../technical/testing.md) untuk membedakan hasil skrip sintetis dari tolok ukur model.
+Join recaps to MongoDB using `mongodbId`. Check session mode, units, missing values, and telemetry coverage before aggregation. XGBoost accuracy, precision, recall, and confusion matrix are pending. See [Testing](../technical/testing.md) for the scope of the synthetic checks.

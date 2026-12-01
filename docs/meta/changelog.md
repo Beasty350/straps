@@ -1,8 +1,8 @@
 # Changelog
 
-| Baseline | Catatan |
+| Baseline | Notes |
 | --- | --- |
-| `d91a1e1` | Commit yang terlihat di riwayat lokal dengan pesan “Replace repository with updated STRAPS project” |
-| `0.1.0` | Versi manifest `straps-dev` pada baseline ini |
+| `d91a1e1` | Local baseline commit, “Replace repository with updated STRAPS project” |
+| `0.1.0` | Manifest version of `straps-dev` at this baseline |
 
-Riwayat lokal yang diperiksa belum memuat tag rilis atau daftar breaking changes. Untuk rilis mendatang, catat fitur, perbaikan, perubahan kontrak, dan tindakan migrasi berdasarkan commit yang dirilis. Lihat [Roadmap](../product/roadmap.md).
+Release tags and a breaking-change history have yet to be recorded in the local history reviewed. For future releases, record features, fixes, contract changes, and migration steps against the release commit. See the [Roadmap](../product/roadmap.md).

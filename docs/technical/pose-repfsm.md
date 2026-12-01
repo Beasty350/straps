@@ -1,39 +1,39 @@
 # Pose & RepFSM
 
-Dokumen ini menjelaskan mesin analisis gerakan STRAPS (`lib/pose`, `lib/rehab`). Estimasi pose dan perhitungan metrik berjalan **di browser**. Penyimpanan hasil sesi dan ringkasan LLM berjalan di server.
+The STRAPS motion engine lives in `lib/pose` and `lib/rehab`. Pose estimation and metric calculation run in the browser. The server saves sessions and generates LLM summaries.
 
-## 1. Pipeline Umum
+## 1. Pipeline Overview
 
 ```mermaid
 flowchart LR
-    CAM[Kamera] --> MP[MediaPipe PoseLandmarker]
-    MP --> LM[33 landmark + world landmark]
-    LM --> PRE[Pra-pemrosesan: One-Euro, Mean, Speed, Z-correction, normalisasi]
-    PRE --> FEAT[computeFeatures: sudut sendi, visibilitas]
+    CAM[Camera] --> MP[MediaPipe PoseLandmarker]
+    MP --> LM[33 landmarks and world landmarks]
+    LM --> PRE[Preprocessing: One-Euro, mean filter, speed and Z correction, normalization]
+    PRE --> FEAT[computeFeatures: joint angles, visibility]
     FEAT --> RC[RehabCore + RepFSM]
     FEAT --> XG[XGBoost HAR]
     FEAT --> GA[GaitAnalyzer]
     FEAT --> ROM[ROM tracker]
-    RC --> OUT1[Repetisi, skor form, umpan balik]
+    RC --> OUT1[Repetitions, form scores, feedback]
     XG --> OUT2[Standing / Sitting / Fall]
-    GA --> OUT3[Metrik gait]
+    GA --> OUT3[Gait metrics]
     ROM --> OUT4[Current / Min / Max]
 ```
 
-| Tahap | Komponen | Keterangan |
+| Stage | Component | Notes |
 | --- | --- | --- |
-| Deteksi pose | `@mediapipe/tasks-vision` PoseLandmarker | 33 landmark per pose. Halaman Training, ROM, Gait, dan Live Monitor memakai mode `VIDEO` dengan delegasi GPU. Browser memuat WASM dari CDN dan model Pose Landmarker Full dari Google Storage. |
-| Penghalusan | `OneEuroFilterManager` (minCutoff 0.8, beta 0.7, dCutoff 1.0), `MeanFilterManager` (window 3) | Mengurangi jitter |
-| Koreksi | `SpeedThresholdCorrector`, `ZCorrector`, normalisasi postur | Menstabilkan koordinat |
-| Fitur | `computeFeatures()` di `RehabFSM.ts` | Sudut siku, bahu, pinggul, lutut, pergelangan kaki, visibilitas |
-| Sudut | `calculateAngle` / `angleDeg` | Sudut tiga titik |
+| Pose detection | `@mediapipe/tasks-vision` PoseLandmarker | 33 landmarks per pose. Training, ROM, Gait, and Live Monitor use `VIDEO` mode with the GPU delegate. The browser loads WASM from a CDN and Pose Landmarker Full from Google Storage. |
+| Smoothing | `OneEuroFilterManager` (minCutoff 0.8, beta 0.7, dCutoff 1.0), `MeanFilterManager` (window 3) | Reduces jitter |
+| Correction | `SpeedThresholdCorrector`, `ZCorrector`, posture normalization | Stabilizes coordinates |
+| Features | `computeFeatures()` in `RehabFSM.ts` | Elbow, shoulder, hip, knee, and ankle angles, plus visibility |
+| Angles | `calculateAngle` / `angleDeg` | Three-point angle |
 
-## 2. Latihan yang Didukung (16)
+## 2. Supported Exercises (16)
 
-| Kategori | Latihan | Counter (RepFSM) |
+| Category | Exercise | Counter (RepFSM) |
 | --- | --- | --- |
-| Upper body | Bicep Curl | `BicepCurlCounter` (kiri & kanan) |
-| | Hammer Curl | `HammerCurlCounter` (kiri & kanan) + validasi posisi pergelangan |
+| Upper body | Bicep Curl | `BicepCurlCounter` (left and right) |
+| | Hammer Curl | `HammerCurlCounter` (left and right) + wrist position validation |
 | | Overhead Press | `OverheadPressCounter` |
 | | Lateral Raises | `LateralRaiseCounter` |
 | | Front Raise | `FrontRaiseCounter` |
@@ -49,124 +49,124 @@ flowchart LR
 | | Dumbbell Push Clean Jerk | `DumbbellPushCleanJerkCounter` |
 | | Dumbbell Push Jerk | `DumbbellPushJerkCounter` |
 
-Ilustrasi GIF tersedia di `public/gif/`.
+Exercise GIFs are available in `public/gif/`.
 
-### Aturan latihan (`ExerciseRules.ts`)
+### Exercise Rules (`ExerciseRules.ts`)
 
-Tiap latihan memiliki `ExerciseConfig`:
+Each exercise defines an `ExerciseConfig`.
 
-| Properti | Fungsi |
+| Property | Purpose |
 | --- | --- |
-| `name`, `category` | Nama dan kategori (upper/lower/full body) |
-| `phase_type` | `start_down` atau `start_up` (posisi awal) |
-| `detection` | Syarat deteksi awal (mis. sudut bahu statis) |
-| `dynamic_angles` | Rentang sudut tiap fase, mis. `elbow_down: [140,180]`, `elbow_up: [0,85]` |
-| `static_angles` | Sudut yang harus tetap, mis. bahu 15° |
-| `requires_full_body`, `requires_front_view` | Syarat tubuh penuh / menghadap kamera |
-| `wrist_distance` | Rentang jarak pergelangan (mis. bicep curl 0–0.3) |
+| `name`, `category` | Name and category (upper, lower, or full body) |
+| `phase_type` | Initial position, `start_down` or `start_up` |
+| `detection` | Initial detection conditions such as static shoulder angle |
+| `dynamic_angles` | Angle ranges by phase, e.g. `elbow_down: [140,180]`, `elbow_up: [0,85]` |
+| `static_angles` | Angles that should stay fixed, e.g. shoulder at 15° |
+| `requires_full_body`, `requires_front_view` | Full-body or front-facing requirements |
+| `wrist_distance` | Wrist distance range, e.g. 0–0.3 for bicep curls |
 
-Contoh Bicep Curl: siku turun 140–180°, siku naik 0–85°, bahu 0–30° (turun) dan 0–60° (naik).
+Bicep curl example. Elbow angle is 140–180° down and 0–85° up. Shoulder angle is 0–30° down and 0–60° up.
 
-## 3. Penghitung Repetisi (FSM)
+## 3. Repetition Counter (FSM)
 
-Kelas dasar `RepFSM` memiliki dua status: **LOW** dan **HIGH**.
+The base `RepFSM` has two states, **LOW** and **HIGH**.
 
-| Parameter | Default | Arti |
+| Parameter | Default | Meaning |
 | --- | --- | --- |
-| `minVis` | 0.6 | Visibilitas minimum landmark |
-| `emaAlpha` | 0.25 | Penghalusan eksponensial metrik |
-| `idleVelTh` | 0.5 | Kecepatan di bawah ini dianggap diam |
-| `idleMs` | 1000 | Diam > 1 detik → reset ke LOW |
-| `highHoldMs` | 110 | Lama minimal bertahan di HIGH |
-| `minRepMs` / `maxRepMs` | 500 / 12000 | Durasi valid satu repetisi |
-| `minRomDeg` | 40 | ROM minimal satu repetisi |
+| `minVis` | 0.6 | Minimum landmark visibility |
+| `emaAlpha` | 0.25 | Exponential smoothing of the metric |
+| `idleVelTh` | 0.5 | Speed below this threshold is idle |
+| `idleMs` | 1000 | Reset to LOW after more than one second idle |
+| `highHoldMs` | 110 | Minimum time in HIGH |
+| `minRepMs` / `maxRepMs` | 500 / 12000 | Valid repetition duration |
+| `minRomDeg` | 40 | Minimum ROM per repetition |
 
 ```mermaid
 stateDiagram-v2
     [*] --> LOW
-    LOW --> HIGH: isHigh() dan extraValid()
-    HIGH --> HIGH: tahan kurang dari highHoldMs
-    HIGH --> LOW: isLow() - hitung rep bila durasi dan ROM valid
-    LOW --> LOW: idle melebihi idleMs (reset siklus)
+    LOW --> HIGH: isHigh() and extraValid()
+    HIGH --> HIGH: hold time below highHoldMs
+    HIGH --> LOW: isLow() - count a rep if duration and ROM are valid
+    LOW --> LOW: reset cycle after idleMs
 ```
 
-Setiap subclass menerapkan `metric()`, `isLow()`, `isHigh()`, `extraValid()`, `evaluateFeedback()`.
+Each subclass implements `metric()`, `isLow()`, `isHigh()`, `extraValid()`, `evaluateFeedback()`.
 
-## 4. RehabCore (Orkestrator)
+## 4. RehabCore (Orchestrator)
 
-| Fungsi | Keterangan |
+| Function | Notes |
 | --- | --- |
-| `normalizeExerciseName()` | Menyamakan nama latihan dari UI ke kunci internal |
-| `COUNTER_MAP` | Memetakan kunci latihan ke factory counter |
-| `process(name, landmarks, worldLandmarks, frameTime)` | Hitung fitur → validasi jenis latihan → update counter → skor form |
-| `validateExerciseType()` | Jika gerakan tidak sesuai latihan terpilih, kembalikan peringatan dan **tidak** menghitung repetisi |
-| `getReps()`, `reset()` | Ambil/reset hitungan |
+| `normalizeExerciseName()` | Maps UI exercise names to internal keys |
+| `COUNTER_MAP` | Maps exercise keys to counter factories |
+| `process(name, landmarks, worldLandmarks, frameTime)` | Compute features → validate exercise type → update counter → score form |
+| `validateExerciseType()` | Warns and skips counting when movement does not match the selected exercise |
+| `getReps()`, `reset()` | Get or reset the counts |
 
-### Skor form
+### Form Score
 
-Keluaran `RehabCore.process()` mencakup skor, deviasi per sendi, dan umpan balik. `formQuality` memakai ambang berikut.
+`RehabCore.process()` returns a score, joint deviations, and feedback. `formQuality` uses these thresholds.
 
-| Skor | Kualitas |
+| Score | Quality |
 | --- | --- |
 | ≥ 80 | Great Form |
 | 50–79 | Moderate Form |
 | < 50 | Poor Form |
 
-Validasi orientasi dapat mengganti pesan saran. Saat ada deviasi, engine memberi petunjuk perbaikan gerakan atau meminta pengguna mengikuti panduan.
+Orientation validation can override the advice. When a deviation is detected, the engine suggests corrections or asks the user to follow the guide.
 
 ## 5. Human Activity Recognition (Live Monitor)
 
-| Item | Nilai |
+| Item | Value |
 | --- | --- |
-| Kelas | `Standing`, `Sitting`, `Fall Detected` |
-| Model | XGBoost, 600 tree (`public/models/xgb_activity_model.json`), dievaluasi di browser oleh `XGBoostPredictor.predict(features)` |
-| Alur | `HARCore.process()` → filter → normalisasi → `extractFeatures` → `predict` → `argmax` → label |
-| Aturan bantu | `isSitting` (lutut rata-rata < 110° dan pinggul < 130°), `isStanding` (lutut > 150° dan pinggul > 150°) |
-| Pengaturan | `setFilterMode`, `enableOneEuroFilter`, `enableMeanFilter`, `enableSpeedThreshold`, `enableZCorrection`, `enablePostureNormalization` |
-| Keluaran | Status tampil langsung. Monitor mengirim log sekitar setiap 60 detik dan segera saat alarm visual terpicu. |
-| Alarm visual | Pemantauan memakai zona aman. Kondisi `Fall Detected` dengan lebih dari 70% landmark di luar zona harus bertahan lebih dari 10 detik. |
+| Classes | `Standing`, `Sitting`, `Fall Detected` |
+| Model | XGBoost, 600 trees (`public/models/xgb_activity_model.json`), evaluated in the browser by `XGBoostPredictor.predict(features)` |
+| Flow | `HARCore.process()` → filter → normalization → `extractFeatures` → `predict` → `argmax` → label |
+| Supporting rules | `isSitting` (mean knee angle < 110° and hip angle < 130°), `isStanding` (knee and hip angles > 150°) |
+| Settings | `setFilterMode`, `enableOneEuroFilter`, `enableMeanFilter`, `enableSpeedThreshold`, `enableZCorrection`, `enablePostureNormalization` |
+| Output | Status appears live. The monitor logs about every 60 seconds and immediately when the visual alarm triggers. |
+| Alarm visual | With a safe zone configured, `Fall Detected` must persist for more than 10 seconds with over 70% of landmarks outside the zone. |
 
-> **[ISI MANUAL]** Data latih, akurasi, precision/recall, dan confusion matrix model XGBoost tidak ada di repository. Tambahkan bila tersedia.
+**[PENDING]** Add XGBoost training data, accuracy, precision/recall, and the confusion matrix when available.
 
-## 6. Rehabilitasi
+## 6. Rehabilitation
 
 ### 6.1 ROM (Range of Motion)
 
-| Item | Nilai |
+| Item | Value |
 | --- | --- |
-| Sendi | Bahu, siku, pinggul, lutut, pergelangan kaki |
-| Sisi | Kiri dan kanan |
-| Data | `current`, `min`, `max` per sendi/sisi (`ROMData`) |
-| Fungsi | `updateROM(joint, side, angle)`, `resetROM()` |
-| Penyimpanan | Tombol simpan saat perekaman mengirim `romSummary` (min/max per sisi) dan `romData` (current/min/max terakhir) ke `POST /api/recap/session`. |
+| Joints | Shoulder, elbow, hip, knee, ankle |
+| Side | Left and right |
+| Data | `current`, `min`, `max` per joint and side (`ROMData`) |
+| Function | `updateROM(joint, side, angle)`, `resetROM()` |
+| Storage | Saving while recording sends `romSummary` (min/max per side) and `romData` (latest current/min/max) to `POST /api/recap/session`. |
 
 ### 6.2 Gait (`GaitAnalyzer`)
 
-Konstruktor `GaitAnalyzer(viewType = 'side', personHeightCm = 170)`; `update(landmarks, w, h, now)` mengembalikan `GaitMetrics`; `getDgiScore()` menghitung skor gait.
+Construct `GaitAnalyzer(viewType = 'side', personHeightCm = 170)`. `update(landmarks, w, h, now)` returns `GaitMetrics`. `getDgiScore()` calculates the gait score.
 
-| Tampilan | Metrik |
+| View | Metrics |
 | --- | --- |
-| **Samping** (`side`) | stepCount, leftSteps, rightSteps, cadence, stepLengthCm, velocityMs, distanceM, kneeAngleL/R, hipAngle, ankleAngleL/R, dgiGaitScore |
-| **Belakang** (`rear`) | stepWidthCm, normalizedBaseSupport, symmetryIndex, spatialSymmetry, shoulderAlignmentDeg, pelvicObliquityDeg, lateralSwayCm, trunkSwayCm, centerLineDeviationCm, mediolateralInstability, pelvisDriftCm, comDeviationCm, stabilityScore |
+| **Side** (`side`) | stepCount, leftSteps, rightSteps, cadence, stepLengthCm, velocityMs, distanceM, kneeAngleL/R, hipAngle, ankleAngleL/R, dgiGaitScore |
+| **Rear** (`rear`) | stepWidthCm, normalizedBaseSupport, symmetryIndex, spatialSymmetry, shoulderAlignmentDeg, pelvicObliquityDeg, lateralSwayCm, trunkSwayCm, centerLineDeviationCm, mediolateralInstability, pelvisDriftCm, comDeviationCm, stabilityScore |
 
-Tombol simpan mengirim `gaitSummary` dan objek metrik `gaitData` ke `POST /api/recap/session`.
+Saving sends `gaitSummary` and the `gaitData` metrics object to `POST /api/recap/session`.
 
-Skala cm bergantung pada tinggi badan (`personHeightCm`, default 170 cm) sehingga hasil adalah estimasi.
+Centimeter scaling uses the person's height (`personHeightCm`, default 170 cm), so distances are estimates.
 
 ## 7. Heart Rate (BLE)
 
-| Item | Nilai |
+| Item | Value |
 | --- | --- |
 | API | Web Bluetooth |
-| Filter perangkat | Layanan GATT `heart_rate` |
-| Karakteristik | `heart_rate_measurement` (notifikasi) |
-| Nilai | `value.getUint8(1)` → BPM |
-| Penyimpanan | Sampel HR dan ringkasan (avg/min/max) dikirim ke `POST /api/recap/session`. Server menambahkan analisis zona dan peringatan sensor jika sampel serta tanggal lahir tersedia. |
-| Syarat | Chrome/Edge, HTTPS atau localhost |
+| Device filter | GATT service `heart_rate` |
+| Characteristic | `heart_rate_measurement` (notification) |
+| Value | `value.getUint8(1)` → BPM |
+| Storage | HR samples and an avg/min/max summary go to `POST /api/recap/session`. The server adds zone analysis and any sensor warning when samples and date of birth are available. |
+| Requirements | Chrome/Edge, HTTPS or localhost |
 
-> Catatan teknis: pembacaan `getUint8(1)` hanya benar bila perangkat memakai format HR 8-bit. Perangkat berformat 16-bit memerlukan pembacaan flag terlebih dahulu.
+`getUint8(1)` reads 8-bit HR. For 16-bit HR, check the format flag first.
 
-## 8. Data yang Dihasilkan Per Sesi
+## 8. Per-session Data
 
 ```json
 {
@@ -185,13 +185,13 @@ Skala cm bergantung pada tinggi badan (`personHeightCm`, default 170 cm) sehingg
 }
 ```
 
-(Struktur diambil dari kode `training/page.tsx` dan `api/recap/session/route.ts`; nilai di atas hanya ilustrasi.)
+The shape follows `training/page.tsx` and `api/recap/session/route.ts`. The values are illustrative.
 
-## 9. Skrip Uji Engine
+## 9. Engine Test Scripts
 
-| Skrip | Fungsi |
+| Script | Purpose |
 | --- | --- |
-| `scripts/test_rehab_core.ts` | Menguji RehabCore |
-| `scripts/test_har_core.ts` | Menguji HARCore |
+| `scripts/test_rehab_core.ts` | Exercises RehabCore |
+| `scripts/test_har_core.ts` | Exercises HARCore |
 
-Jalankan dari root aplikasi dengan `node --import tsx scripts/test_rehab_core.ts` atau `node --import tsx scripts/test_har_core.ts`. Hasil dan batas cakupan tercatat di [Pengujian Fungsional](testing.md#white-box-unit--skrip).
+Run `node --import tsx scripts/test_rehab_core.ts` or `node --import tsx scripts/test_har_core.ts` from the app root. See [Testing](testing.md#white-box-unit--scripts) for results and scope.

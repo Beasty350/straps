@@ -1,13 +1,13 @@
 # Sensor & Camera Setup
 
-## Kamera
+## Camera
 
-Letakkan kamera di posisi stabil dengan pencahayaan merata. Pertahankan sendi yang diamati di dalam frame dan beri ruang untuk seluruh gerakan. Gunakan tampak samping atau belakang sesuai pilihan mode Gait. Periksa overlay sebelum mulai merekam.
+Use a stable camera position and even lighting. Keep the joints in frame throughout the movement. Use a side or rear camera view that matches the selected Gait mode. Check the landmark overlay before recording.
 
-## Sensor detak jantung
+## Heart rate sensor
 
-1. Siapkan perangkat yang mengiklankan layanan Bluetooth GATT `heart_rate`.
-2. Di Training, tekan tombol koneksi sensor, pilih perangkat dalam dialog browser, dan periksa apakah BPM tampil.
-3. Jika memakai Polar Verity Sense, ikuti petunjuk pemasangan resmi perangkat dan konfirmasi BPM terbaca sebelum memulai. Dokumentasi ini belum memiliki hasil uji penempatan atau kompatibilitas untuk model tersebut.
+1. Use a device that advertises the Bluetooth GATT `heart_rate` service.
+2. In Training, select the sensor in the browser's pairing dialog and confirm that BPM appears.
+3. If using a Polar Verity Sense, follow the manufacturer's placement instructions and confirm that STRAPS receives BPM before starting. Device-specific placement and compatibility results are pending.
 
-Aplikasi membaca notifikasi HR 8-bit melalui Web Bluetooth. Dukungan format HR 16-bit dan pembacaan akselerometer atau giroskop belum tersedia di kode.
+STRAPS reads 8-bit heart rate notifications through Web Bluetooth. Support for 16-bit HR, accelerometer, and gyroscope data is pending.

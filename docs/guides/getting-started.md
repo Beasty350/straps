@@ -1,11 +1,11 @@
 # Getting Started
 
-Untuk operator baru yang akan menjalankan sesi pertama di STRAPS.
+For operators running their first STRAPS session.
 
-1. Buka alamat STRAPS yang diberikan pengelola. Gunakan browser dengan izin kamera dan koneksi HTTPS, atau localhost untuk lingkungan pengembangan.
-2. Masuk dengan email dan kata sandi. Jika mendaftar sebagai Client, verifikasi kode melalui email.
-3. Dari halaman Client, buka **Rehab → ROM**. Izinkan akses kamera dan pastikan sendi yang akan diamati terlihat.
-4. Mulai perekaman, amati nilai sudut terkini, minimum, dan maksimum, lalu tekan tombol simpan. Periksa konfirmasi aplikasi dan riwayat sesi.
-5. Gunakan akun dan data uji untuk sesi orientasi.
+1. Open the STRAPS address provided by your administrator. Use HTTPS or localhost and allow camera access.
+2. Sign in with your email and password. If you register as a Client, verify the code sent by email.
+3. From the Client hub, open **Rehab → ROM**. Allow camera access and keep the joint in view.
+4. Start recording and observe the current, minimum, and maximum angles. Save the session and check the confirmation and history.
+5. Use a test account and test data for orientation.
 
-Lanjutkan ke [User Guide](user-guide.md) dan [Sensor & Camera Setup](sensor-camera-setup.md).
+Continue with the [User Guide](user-guide.md) and [Sensor & Camera Setup](sensor-camera-setup.md).

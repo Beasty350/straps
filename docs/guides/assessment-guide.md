@@ -1,16 +1,16 @@
 # Assessment Guide
 
-Panduan ini menjelaskan alur observasi di aplikasi. Protokol klinis, batas gerak, dan jumlah pengulangan mengikuti rencana asesmen tim yang berwenang.
+This guide covers the application workflow. Follow your team's approved assessment plan for movement limits, repetition counts, and clinical procedures.
 
 ## ROM
 
-1. Buka **Rehab → ROM** dan posisikan kamera agar sendi yang diamati terlihat.
-2. Mulai perekaman. Untuk rangkaian fleksi, ekstensi, atau abduksi, catat jenis gerak, sisi, sendi, dan sudut pandang pada lembar asesmen. Aplikasi menampilkan sudut sendi dan belum menyediakan protokol terpisah untuk tiap gerak.
-3. Amati nilai terkini, minimum, dan maksimum. Reset sebelum rangkaian baru jika ingin mengukur rentang secara terpisah.
-4. Simpan hasil saat perekaman aktif dan periksa konfirmasi. Reset menghapus statistik pengukuran berjalan.
+1. Open **Rehab → ROM** and keep the joint in view.
+2. Start recording. For flexion, extension, or abduction, record the movement, side, joint, and camera angle on the assessment sheet. STRAPS displays joint angles. Separate protocols for those movements are pending.
+3. Observe the current, minimum, and maximum values. Reset before a new series if you want to measure it separately. Reset clears the current measurement statistics.
+4. Save while recording is active and check the confirmation.
 
 ## Gait
 
-1. Pilih tampak **samping** untuk metrik langkah dan kecepatan, atau **belakang** untuk simetri dan stabilitas.
-2. Arahkan kamera sesuai mode, jalankan observasi, dan simpan setelah metrik tersedia.
-3. Catat posisi kamera, kondisi sesi, dan data referensi yang dipakai agar hasil bisa dibandingkan.
+1. Select **Side** for step and speed metrics or **Rear** for symmetry and stability.
+2. Align the camera with the selected view, observe the session, and save once metrics are available.
+3. Record the camera position, session conditions, and reference measurements to support comparisons.

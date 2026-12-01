@@ -1,12 +1,12 @@
 # FAQ
 
-| Pertanyaan | Jawaban |
+| Question | Answer |
 | --- | --- |
-| Kamera kosong? | Periksa izin browser, HTTPS, pencahayaan, serta akses browser ke aset model. |
-| OTP belum masuk? | Periksa alamat dan folder spam. Jika berulang, minta pengelola mengecek SMTP. |
-| Sensor HR tidak muncul? | Gunakan browser dengan Web Bluetooth dan periksa layanan GATT perangkat. |
-| Apa yang direset pada ROM? | Statistik sudut terkini, minimum, dan maksimum di sesi berjalan. |
-| Mengapa status jatuh muncul tanpa alarm? | Alarm visual memerlukan zona aman dan deteksi jatuh yang memenuhi kondisi di luar zona lebih dari 10 detik. |
-| Mengapa hasil sesi belum muncul? | Cek notifikasi setelah simpan dan minta pengelola memeriksa koneksi database bila gagal. |
+| Why is the camera feed blank? | Check browser permissions, HTTPS, lighting, and access to the model assets. |
+| Why hasn't the OTP arrived? | Check the address and spam folder. Ask the administrator to check SMTP if the issue persists. |
+| Why isn't the heart rate sensor listed? | Use a browser that supports Web Bluetooth and check the device's GATT service. |
+| What does ROM reset clear? | Current, minimum, and maximum angle statistics for the active session. |
+| Why did a fall status appear without an alarm? | The alarm needs a configured safe zone and a fall outside that zone for more than 10 seconds. |
+| Why is the session missing? | Check the save notification. If saving failed, ask the administrator to check database connectivity. |
 
-Panduan untuk pengelola tersedia di [Troubleshooting](../technical/troubleshooting.md).
+See [Troubleshooting](../technical/troubleshooting.md) for operator checks.

@@ -1,12 +1,12 @@
 # Product Overview
 
-STRAPS membantu Client dan Coach mencatat latihan dan mengamati gerakan menggunakan kamera. Analisis pose berjalan di browser, lalu hasil yang disimpan dapat ditinjau pada recap.
+STRAPS helps Clients and Coaches record exercise and observe movement with a camera. Pose analysis runs in the browser. Saved results are available in session recaps.
 
-| Kebutuhan | Dukungan STRAPS |
+| Need | STRAPS support |
 | --- | --- |
-| Latihan terpandu | Program Coach, penghitung repetisi, umpan balik form, dan recap |
-| Observasi rehabilitasi | Sudut ROM bilateral serta estimasi metrik gait dari tampak samping dan belakang |
-| Pemantauan | Klasifikasi berdiri, duduk, dan jatuh, dengan aturan khusus untuk alarm visual |
-| Tinjauan sesi | Riwayat latihan, grafik metrik yang tersedia, dan ringkasan naratif LLM |
+| Guided exercise | Coach programs, repetition counts, form feedback, and recaps |
+| Rehabilitation observation | Bilateral ROM and estimated gait metrics from side and rear views |
+| Monitoring | Standing, sitting, and fall classification with separate visual alarm rules |
+| Session review | History, available metric charts, and LLM-generated exercise summaries |
 
-Peran perangkat lunak adalah Client, Coach, dan Admin. Tim klinis perlu menetapkan sendiri prosedur pengukuran dan kriteria evaluasi. Status validasi dapat dilihat pada [Roadmap](roadmap.md).
+The application's roles are Client, Coach, and Admin. Clinical teams define their measurement procedures and evaluation criteria. See the [Roadmap](roadmap.md) for validation status.

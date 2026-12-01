@@ -1,19 +1,19 @@
 # PR Template
 
-## Ringkasan
+## Summary
 
-Jelaskan perubahan dan alasan.
+Describe the change and why it is needed.
 
-## Dampak
+## Impact
 
-Sebutkan halaman atau endpoint yang berubah, kebutuhan skema atau konfigurasi, dan dampak terhadap data lama.
+List affected pages or endpoints, schema or configuration requirements, and effects on existing data.
 
-## Verifikasi
+## Verification
 
-- [ ] Catat perintah uji dan hasilnya.
-- [ ] Uji alur yang terdampak dengan akun atau data sintetis.
-- [ ] Perbarui dokumentasi yang relevan.
+- [ ] Record the test commands and outcomes.
+- [ ] Test affected workflows with synthetic accounts or data.
+- [ ] Update the relevant documentation.
 
-## Terkait
+## Related work
 
-Tambahkan issue atau keputusan yang mendasari perubahan.
+Link the issue or decision behind the change.

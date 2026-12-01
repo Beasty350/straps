@@ -1,17 +1,17 @@
 # Glossary
 
-| Istilah | Arti |
+| Term | Meaning |
 | --- | --- |
-| ROM | Range of Motion, rentang gerak sendi |
-| Gait | Pola berjalan dan metrik langkah |
-| Cadence | Laju langkah per menit |
-| DGI | Dynamic Gait Index. Kode memakai skor heuristik gait. |
-| Landmark | Titik tubuh yang diperkirakan model pose |
-| RepFSM | Finite-state machine yang menghitung repetisi dari fase gerak |
-| HAR | Human Activity Recognition, klasifikasi aktivitas |
-| IMU | Inertial Measurement Unit, sensor seperti akselerometer dan giroskop |
-| BLE / BPM | Bluetooth Low Energy / denyut per menit |
-| BiGRU | Bidirectional Gated Recurrent Unit, arsitektur pemodelan sekuens |
-| MIL | Multiple Instance Learning, pembelajaran dengan label pada kelompok contoh |
-| Recap | Rekap sesi yang menghubungkan catatan PostgreSQL dengan data MongoDB |
+| ROM | Range of Motion, the range over which a joint moves |
+| Gait | Walking pattern and step metrics |
+| Cadence | Steps per minute |
+| DGI | Dynamic Gait Index. STRAPS uses a gait scoring heuristic. |
+| Landmark | A body point estimated by the pose model |
+| RepFSM | Finite-state machine that counts repetitions from movement phases |
+| HAR | Human Activity Recognition |
+| IMU | Inertial Measurement Unit, typically including sensors such as an accelerometer and gyroscope |
+| BLE / BPM | Bluetooth Low Energy / beats per minute |
+| BiGRU | Bidirectional Gated Recurrent Unit, a sequence-modeling architecture |
+| MIL | Multiple Instance Learning, learning from labels assigned to groups of examples |
+| Recap | A session record that links PostgreSQL metadata to MongoDB data |
 | OTP / LLM | One-Time Password / Large Language Model |

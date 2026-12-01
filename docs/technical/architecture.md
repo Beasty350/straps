@@ -2,19 +2,19 @@
 
 ```mermaid
 flowchart LR
-    Camera[Kamera] --> Pose[Pose Landmarker di browser]
+    Camera[Camera] --> Pose[Browser Pose Landmarker]
     Pose --> Engine[RehabCore / ROM / Gait / HAR]
-    BLE[Sensor BPM BLE] --> UI[Halaman sesi]
+    BLE[BLE heart rate sensor] --> UI[Session pages]
     Engine --> UI
-    UI --> Proxy[Next.js proxy dan Route Handlers]
+    UI --> Proxy[Next.js proxy and Route Handlers]
     Proxy --> PG[(PostgreSQL)]
     Proxy --> Mongo[(MongoDB)]
     Proxy --> SMTP[SMTP OTP]
     Proxy --> LLM[Bifrost]
 ```
 
-Browser memproses frame dan mengirim metrik atau ringkasan saat sesi disimpan. Penulisan sesi membuat ringkasan dan telemetri di MongoDB, lalu recap di PostgreSQL. Penyimpanan lintas database dapat gagal sebagian. Lihat [Database](database.md).
+The browser processes frames and sends metrics or summaries when a session is saved. The server writes the summary and telemetry to MongoDB, then creates the recap in PostgreSQL. Writes across the two databases can fail partway through. See [Database](database.md).
 
-`proxy.ts` memeriksa JWT dan akses halaman berdasarkan peran. Handler admin memeriksa role dan status terbaru di database. Detail akses dan area perbaikan ada di [Security](security.md).
+`proxy.ts` verifies JWTs and applies page access rules by role. Admin handlers check the current role and account status in the database. See [Security](security.md).
 
-Jalur BLE yang tersedia mengirim sampel BPM untuk recap. Status jalur Vision–IMU dijelaskan di [IMU & Sequence ML](imu-sequence-ml.md).
+BLE sends BPM samples for recaps. See [IMU & Sequence ML](imu-sequence-ml.md) for the status of the Vision–IMU pipeline.

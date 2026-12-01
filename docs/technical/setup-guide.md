@@ -1,10 +1,10 @@
 # Setup Guide
 
-Jalankan perintah dari root repo. Siapkan Node.js sesuai batas versi dependensi terpasang, npm, dan Docker Compose untuk database lokal. Runtime aplikasi dan skrip aktif memakai JavaScript atau TypeScript. Checkout ini belum memuat lingkungan Python.
+Run commands from the repository root. Use Node.js 20.9 or later for the installed Next.js version, npm, and Docker Compose for local databases. The runtime and active scripts use JavaScript or TypeScript. A Python environment is pending.
 
-1. Jalankan `docker compose up -d straps_postgres straps_mongo`.
-2. Buat akun database aplikasi dan konfigurasi `.env` mengikuti [Deployment](deployment.md#environment-variables). Gunakan host lokal untuk aplikasi yang berjalan di luar Compose.
-3. Pasang dependensi dan siapkan skema database pengembangan.
+1. Run `docker compose up -d straps_postgres straps_mongo`.
+2. Create application database accounts and configure `.env` using [Deployment](deployment.md#environment-variables). Use local hosts when running the app outside Compose.
+3. Install dependencies and initialize the development schema.
 
 ```bash
 npm ci
@@ -15,4 +15,4 @@ npx prisma db seed
 npm run dev
 ```
 
-Langkah instalasi MongoDB tambahan diperlukan karena driver dipakai kode dan belum tercantum di manifest. Seed bersifat opsional untuk data lokal. Buka aplikasi di `http://localhost:3000`. Untuk kegagalan build atau koneksi lihat [Troubleshooting](troubleshooting.md).
+The extra MongoDB install is required because the code imports the driver and the manifest omits it. Seeding local data is optional. Open `http://localhost:3000`. See [Troubleshooting](troubleshooting.md) for build or connection errors.

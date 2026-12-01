@@ -1,14 +1,14 @@
 # Features
 
-| Fitur | Implementasi pada checkout ini |
+| Feature | Implementation in this checkout |
 | --- | --- |
-| Training dan Free Style | 16 jenis latihan dengan penghitung repetisi, metrik form, dan penyimpanan sesi |
-| ROM | Sudut terkini, minimum, dan maksimum untuk bahu, siku, pinggul, lutut, dan pergelangan kaki kiri/kanan |
-| Gait | Langkah, cadence, panjang langkah, kecepatan, serta metrik simetri dan stabilitas sesuai tampilan |
-| Detak jantung | Pembacaan notifikasi BPM dari perangkat BLE yang kompatibel |
-| Live Monitor | Standing, Sitting, Fall Detected, zona aman, dan log aktivitas |
-| Coach dan Admin | Menu latihan, tautan Coach–Client, serta manajemen pengguna |
-| Recap dan LLM | Detail sesi, telemetri sesuai tipe sesi, dan ringkasan sesi latihan |
-| Fusi IMU dan skor mobilitas terpadu | Belum terlihat dalam kode sesi aktif |
+| Training and Free Style | 16 exercises with repetition counting, form metrics, and session storage |
+| ROM | Current, minimum, and maximum angles for left and right shoulders, elbows, hips, knees, and ankles |
+| Gait | Steps, cadence, step length, speed, symmetry, and stability depending on view |
+| Heart rate | BPM notifications from compatible BLE devices |
+| Live Monitor | Standing, Sitting, Fall Detected, a safe zone, and activity logging |
+| Coach and Admin | Training menus, Coach–Client links, and user management |
+| Recap and LLM | Session details, mode-specific telemetry, and exercise summaries |
+| IMU fusion and combined mobility score | Pending in the active session code |
 
-Lihat [Business Logic](business-logic.md) untuk makna skor dan zona.
+See [Business Logic](business-logic.md) for scoring and zone rules.

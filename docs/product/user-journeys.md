@@ -1,10 +1,10 @@
 # User Journeys
 
-| Aktor | Awal | Aktivitas | Hasil |
+| Actor | Starting point | Activity | Outcome |
 | --- | --- | --- | --- |
-| Pasien atau peserta dengan akun Client | Login dan buka hub Client | Jalankan menu Coach, Free Style, atau observasi Rehab | Simpan hasil dan buka riwayat |
-| Terapis atau operator | Siapkan kamera dan akun sesuai penugasan | Pandu posisi, pilih mode ROM/Gait, lalu catat konteks asesmen | Periksa hasil tersimpan dan dokumentasikan kondisi pengukuran |
-| Klinisi atau Coach | Buka dashboard Coach untuk Client yang ditautkan | Tinjau recap dan telemetri yang tersedia | Catat tindak lanjut berdasarkan hasil sesi dan observasi |
-| Admin | Buka dashboard Admin | Kelola status akun, peran, dan data pengguna | Akses mengikuti peran aplikasi |
+| Patient or participant with a Client account | Sign in to the Client hub | Run a Coach menu, Free Style, or Rehab session | Save results and review history |
+| Therapist or operator | Set up the camera and assigned account | Guide positioning, select ROM or Gait, and record assessment context | Verify the save and document measurement conditions |
+| Clinician or Coach | Open the Coach dashboard for a linked Client | Review available recaps and telemetry | Record follow-up based on results and observations |
+| Admin | Open the Admin dashboard | Manage accounts, statuses, and roles | Users receive access according to application roles |
 
-Terapis dan klinisi merupakan peran dalam alur kerja. Halaman yang dapat diakses mengikuti role aplikasi yang diberikan. Lihat [User Guide](../guides/user-guide.md).
+Therapists and clinicians are workflow roles. Page access depends on the assigned application role. See the [User Guide](../guides/user-guide.md).

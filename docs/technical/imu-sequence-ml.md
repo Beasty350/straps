@@ -1,15 +1,13 @@
 # IMU & Sequence ML
 
-## Implementasi saat ini
+## Current implementation
 
-Training berlangganan `heart_rate_measurement` melalui Web Bluetooth. Nilai BPM dapat disimpan di `raw_telemetry.heart_rate_samples` dan diringkas di `session_summaries.heart_rate_summary`. Live Monitor memakai XGBoost dari fitur pose kamera.
+Training subscribes to `heart_rate_measurement` over Web Bluetooth. BPM can be stored in `raw_telemetry.heart_rate_samples` and summarized in `session_summaries.heart_rate_summary`. Live Monitor uses XGBoost with camera pose features.
 
-## Status topik riset
-
-| Topik | Bukti di checkout |
+| Research topic | Evidence in the checkout |
 | --- | --- |
-| Fusi dua Polar Verity Sense | Belum ditemukan pembacaan IMU, sinkronisasi antarsensor, atau fusi dengan pose |
-| Autoencoder–BiGRU | Belum ditemukan kode pelatihan, artefak bobot, atau inferensi |
-| Multiple Instance Learning | Belum ditemukan pipeline pembentukan bag, anotasi, atau evaluasi |
+| Dual Polar Verity Sense fusion | IMU readings, inter-device synchronization, and pose fusion are pending |
+| Autoencoder–BiGRU | Training code, weights, and inference are pending |
+| Multiple Instance Learning | Bag construction, annotation, and evaluation pipelines are pending |
 
-Untuk mendokumentasikan implementasi riset, diperlukan sumber kode atau artefak yang menjelaskan skema sampel, sinkronisasi waktu, dataset, pembagian evaluasi, dan hasil. Lihat [Pose & RepFSM](pose-repfsm.md) untuk pipeline yang tersedia.
+Documenting these research implementations requires code or artifacts covering sample schemas, time synchronization, datasets, evaluation splits, and results. See [Pose & RepFSM](pose-repfsm.md) for the current pipeline.

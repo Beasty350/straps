@@ -1,6 +1,6 @@
 # 📚 STRAPS Documentation
 
-Welcome to the comprehensive **STRAPS (Strength Training and Rehabilitation Assessment Programs)** documentation. This documentation covers everything from Vision-IMU rehabilitation pipelines and system architecture to clinical session workflows and deployment guides.
+Documentation for **STRAPS (Strength Training and Rehabilitation Assessment Programs)**. Find session guides, product details, technical references, and contribution resources below.
 
 ## 🎯 Quick Navigation
 
@@ -9,114 +9,107 @@ Welcome to the comprehensive **STRAPS (Strength Training and Rehabilitation Asse
 
 | Document | Description | Level |
 |----------|-------------|-------|
-| [Architecture](technical/ARCHITECTURE.md) | System design, Vision-IMU pipeline, data flow | Intermediate |
-| [Setup Guide](technical/SETUP.md) | Development environment, Next.js, Python & Docker setup | Beginner |
-| [API Reference](technical/API.md) | REST/App Router endpoints, request/response schemas | Intermediate |
-| [Database](technical/DATABASE.md) | PostgreSQL/Prisma schemas, MongoDB ROM & gait collections | Intermediate |
-| [Pose & RepFSM](technical/POSE_AND_REPFSM.md) | MediaPipe BlazePose / Pose Landmarker, RepFSM & ROM scoring | Advanced |
-| [IMU & Sequence ML](technical/IMU_SEQUENCE_ML.md) | Dual Polar Verity Sense fusion, Autoencoder-BiGRU & MIL | Advanced |
-| [LLM Reporting](technical/LLM_REPORTING.md) | Local LLM deployment, rehabilitation summary prompts | Intermediate |
-| [Security](technical/SECURITY.md) | Authentication, OTP flows, data privacy, compliance | Intermediate |
-| [Testing](technical/TESTING.md) | Model cross-validation, integration tests, CI/CD | Intermediate |
-| [Deployment](technical/DEPLOYMENT.md) | Docker Compose, Nginx, VM & server deployment | Intermediate |
-| [Codebase Guide](technical/CODEBASE_GUIDE.md) | Navigating the codebase, file organization | Beginner |
-| [Troubleshooting](technical/TROUBLESHOOTING.md) | Common issues, debugging, solutions | All Levels |
+| [Architecture](docs/technical/architecture.md) | Browser pose processing, server routes, and data flow | Intermediate |
+| [Setup Guide](docs/technical/setup-guide.md) | Node.js, Next.js, and local Docker database setup | Beginner |
+| [API Reference](docs/technical/api-reference.md) | Route Handlers, request fields, responses, and error formats | Intermediate |
+| [Database](docs/technical/database.md) | Prisma models and MongoDB session summaries and telemetry | Intermediate |
+| [Pose & RepFSM](docs/technical/pose-repfsm.md) | MediaPipe, repetition counting, form feedback, ROM, and gait | Advanced |
+| [IMU & Sequence ML](docs/technical/imu-sequence-ml.md) | BLE heart rate support and status of IMU fusion and sequence models | Advanced |
+| [LLM Reporting](docs/technical/llm-reporting.md) | Bifrost configuration and exercise recap summaries | Intermediate |
+| [Security](docs/technical/security.md) | Session and OTP controls, data handling, and remediation priorities | Intermediate |
+| [Testing](docs/technical/testing.md) | Functional test cases, synthetic engine results, and pending validation | Intermediate |
+| [Deployment](docs/technical/deployment.md) | Docker Compose, reverse proxy, ARM64 workflow, and rollback | Intermediate |
+| [Codebase Guide](docs/technical/codebase-guide.md) | Repository structure and key modules | Beginner |
+| [Troubleshooting](docs/technical/troubleshooting.md) | Build, database, camera, and session troubleshooting | All Levels |
 
 ### 🏥 Clinical & Product Documentation
 *For clinicians, researchers, and product stakeholders*
 
 | Document | Description | Audience |
 |----------|-------------|----------|
-| [Product Overview](product/PRODUCT_OVERVIEW.md) | Vision, value proposition, clinical rehabilitation scope | Clinicians, Stakeholders |
-| [Features](product/FEATURES.md) | Feature list, ROM & mobility metrics, current status | Product & Clinical Leads |
-| [User Journeys](product/USER_JOURNEYS.md) | End-to-end clinician, therapist, and patient flows | UX & Clinical Teams |
-| [Business Logic](product/BUSINESS_LOGIC.md) | ROM zeroing, HR safety zones, 0–100 mobility scoring | Researchers, Analysts |
-| [Roadmap](product/ROADMAP.md) | Current features, clinical cohorts, upcoming releases | Stakeholders |
-| [Analytics](product/ANALYTICS.md) | Session metrics, ROM/gait telemetry, model benchmarks | Data & Research Analysts |
+| [Product Overview](docs/product/product-overview.md) | Strength training and rehabilitation observation workflows | Clinicians, Stakeholders |
+| [Features](docs/product/features.md) | Implemented features and pending capabilities | Product & Clinical Leads |
+| [User Journeys](docs/product/user-journeys.md) | Client, operator, Coach, and Admin workflows | UX & Clinical Teams |
+| [Business Logic](docs/product/business-logic.md) | ROM reset behavior, heart rate zones, and form and gait scoring | Researchers, Analysts |
+| [Roadmap](docs/product/roadmap.md) | Current baseline and proposed validation and release work | Stakeholders |
+| [Analytics](docs/product/analytics.md) | Session metrics, ROM and gait telemetry, and benchmark status | Data & Research Analysts |
 
 ### 📖 User Guides
 *For therapists, operators, and support teams*
 
 | Document | Description | Audience |
 |----------|-------------|----------|
-| [Getting Started](guides/GETTING_STARTED.md) | Environment sign-in, first assessment session | New Operators |
-| [User Guide](guides/USER_GUIDE.md) | Complete dashboard and session walkthrough | All Users |
-| [Sensor & Camera Setup](guides/SENSOR_SETUP.md) | Camera framing and Polar Verity Sense placement | Session Operators |
-| [Assessment Guide](guides/ASSESSMENT_GUIDE.md) | Running flexion, extension, and abduction protocols | Clinicians & Therapists |
-| [FAQ](guides/FAQ.md) | Frequently asked questions | Support & Users |
+| [Getting Started](docs/guides/getting-started.md) | Sign in and save a first ROM session | New Operators |
+| [User Guide](docs/guides/user-guide.md) | Dashboards and session workflows by role | All Users |
+| [Sensor & Camera Setup](docs/guides/sensor-camera-setup.md) | Camera framing, BLE heart rate setup, and device compatibility status | Session Operators |
+| [Assessment Guide](docs/guides/assessment-guide.md) | Record and save ROM and gait observations | Clinicians & Therapists |
+| [FAQ](docs/guides/faq.md) | Common questions about cameras, OTPs, sensors, and sessions | Support & Users |
 
 ### 🤝 Contributing
 *For contributors and research collaborators*
 
 | Document | Description | Audience |
 |----------|-------------|----------|
-| [Contributing Guidelines](contributing/CONTRIBUTING.md) | How to contribute, workflow | Contributors |
-| [Code of Conduct](contributing/CODE_OF_CONDUCT.md) | Community and research standards | All Contributors |
-| [Code Style](contributing/CODE_STYLE.md) | TypeScript, Python, and linting standards | Developers |
-| [PR Template](contributing/PULL_REQUEST_TEMPLATE.md) | Pull request format | Contributors |
-| [Issue Template](contributing/ISSUE_TEMPLATE.md) | Bug report format | Reporters |
+| [Contributing Guidelines](docs/contributing/contributing-guidelines.md) | Contribution workflow and verification expectations | Contributors |
+| [Code of Conduct](docs/contributing/code-of-conduct.md) | Contributor conduct and research data handling | All Contributors |
+| [Code Style](docs/contributing/code-style.md) | TypeScript and React conventions, linting, and build checks | Developers |
+| [PR Template](docs/contributing/pr-template.md) | Pull request summary, impact, and verification checklist | Contributors |
+| [Issue Template](docs/contributing/issue-template.md) | Bug report environment, steps, and results | Reporters |
 
 ### 📋 Project Meta
 *Project information and references*
 
 | Document | Description |
 |----------|-------------|
-| [Changelog](meta/CHANGELOG.md) | Version history, breaking changes |
-| [License](meta/LICENSE.md) | Software license and HKI/intellectual property notes |
-| [Dependencies](meta/DEPENDENCIES.md) | Third-party libraries, models, and licenses |
-| [Glossary](meta/GLOSSARY.md) | Rehabilitation, IMU, and ML terminology |
+| [Changelog](docs/meta/changelog.md) | Repository baseline and release history status |
+| [License](docs/meta/license.md) | Project licensing and asset rights status |
+| [Dependencies](docs/meta/dependencies.md) | Libraries, services, model artifacts, and metadata sources |
+| [Glossary](docs/meta/glossary.md) | Rehabilitation, sensor, and machine learning terms |
 
 ---
 
 ## 🩺 About STRAPS
 
-**STRAPS (Strength Training and Rehabilitation Assessment Programs)** is a multi-modal musculoskeletal rehabilitation and range-of-motion (ROM) assessment platform built with Next.js, TypeScript, and Python. It combines computer vision skeletal tracking with wearable IMU sensor fusion and sequence modeling to evaluate movement quality, joint mobility, and training safety.
+STRAPS is a web application for guided strength training, movement observation, and session review. It uses camera-based pose estimation in the browser and supports optional Bluetooth heart rate monitoring during training.
 
 ### Key Features
-- 🦴 **Vision-IMU Multi-Modal Tracking:** MediaPipe pose estimation paired with dual Polar Verity Sense IMU sensors
-- 🔄 **Automated Repetition & ROM Scoring:** Finite-state machine (`RepFSM`) repetition detection and 0–100 mobility scoring across flexion, extension, and abduction
-- 🧠 **Mobility & Restriction Modeling:** Hybrid Autoencoder-BiGRU sequence modeling for upper-limb mobility evaluation and restriction analysis
-- ❤️ **Session & Safety Monitoring:** Heart-rate zone safety classification, separate ROM/gait telemetry logging, and automated plain-language session summaries
-- 🐳 **Containerized Deployment:** Multi-stage Docker builds and `docker-compose.yml` orchestration for streamlined server deployment
 
-### Supported Platforms & Hardware
-- **Web & Runtime:** Node.js 20+, Next.js App Router, TypeScript, Python
-- **Wearables & Sensors:** Polar Verity Sense IMU sensors, camera/video pose streams
-- **Deployment Targets:** Linux VMs, Docker / Docker Compose, Nginx reverse proxy
+- **Training and Free Style.** Count repetitions and provide form feedback for 16 supported exercises.
+- **Rehabilitation.** Record joint angles and range of motion (ROM), or estimate gait metrics from side and rear views.
+- **Live Monitor.** Classify standing, sitting, and falls, with a visual alarm when the configured safe-zone conditions are met.
+- **Session review.** Save recaps and telemetry, and generate Bifrost summaries for eligible exercise sessions.
+
+### Platforms & Hardware
+
+- **Runtime.** Node.js 20.9 or later, Next.js App Router, and TypeScript.
+- **Browser and devices.** A camera and browser with WebGL. Heart rate monitoring also requires Web Bluetooth and a compatible device.
+- **Deployment.** Docker Compose with PostgreSQL and MongoDB. See [Deployment](docs/technical/deployment.md) for production prerequisites.
+
+See [IMU & Sequence ML](docs/technical/imu-sequence-ml.md) for the status of wearable IMU fusion and sequence modeling.
 
 ---
 
 ## 🚀 Getting Started
 
 ### For Developers
-1. Start with the [Setup Guide](technical/SETUP.md)
-2. Read the [Architecture Overview](technical/ARCHITECTURE.md)
-3. Explore the [Codebase Guide](technical/CODEBASE_GUIDE.md)
+1. Start with the [Setup Guide](docs/technical/setup-guide.md)
+2. Read the [Architecture Overview](docs/technical/architecture.md)
+3. Explore the [Codebase Guide](docs/technical/codebase-guide.md)
 
 ### For Clinicians & Researchers
-1. Review the [Product Overview](product/PRODUCT_OVERVIEW.md)
-2. Check the [Features List](product/FEATURES.md)
-3. Understand [User Journeys](product/USER_JOURNEYS.md)
+1. Review the [Product Overview](docs/product/product-overview.md)
+2. Check the [Features List](docs/product/features.md)
+3. Understand [User Journeys](docs/product/user-journeys.md)
 
 ### For Session Operators
-1. Read the [Getting Started Guide](guides/GETTING_STARTED.md)
-2. Follow the [User Guide](guides/USER_GUIDE.md)
-3. Check the [FAQ](guides/FAQ.md) for common questions
+1. Read the [Getting Started Guide](docs/guides/getting-started.md)
+2. Follow the [User Guide](docs/guides/user-guide.md)
+3. Check the [FAQ](docs/guides/faq.md) for common questions
 
 ---
 
 ## 🏗️ Architecture Overview
 
-STRAPS connects multi-modal sensing and deep learning inference to a full-stack web application and dual-database persistence layer:
+MediaPipe estimates pose in the browser. The application uses those landmarks to count repetitions, measure ROM and gait, and classify activity with XGBoost. When a session is saved, the Next.js API stores the recap in PostgreSQL and writes session summaries and telemetry to MongoDB. The API can also request an exercise summary from Bifrost.
 
-```text
-┌────────────────────────────────────────────────────────┐
-│               Web Dashboard & API Layer                │
-│          (Next.js App Router, TypeScript, UI)          │
-├────────────────────────────────────────────────────────┤
-│         Rehabilitation & Inference Processing          │
-│     (MediaPipe Pose, RepFSM / ROM, AE-BiGRU, LLM)      │
-├────────────────────────────────────────────────────────┤
-│                 Persistence & Telemetry                │
-│     (PostgreSQL + Prisma, MongoDB ROM/Gait & Logs)     │
-└────────────────────────────────────────────────────────┘
+See [Architecture](docs/technical/architecture.md) for the data flow and [Database](docs/technical/database.md) for the storage schema.

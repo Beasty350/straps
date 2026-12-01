@@ -1,12 +1,12 @@
 # LLM Reporting
 
-`POST /api/recap/llm` menerima `recapId`. Handler membaca recap dan ringkasan latihan yang terkait, membangun prompt dari metrik gerakan dan HR yang tersedia, lalu memanggil endpoint chat completions Bifrost. Ringkasan yang dihasilkan disimpan di `UserRecap.sessionSummary`.
+`POST /api/recap/llm` accepts a `recapId`. The handler loads the associated recap and exercise summary, builds a prompt from available movement and heart rate metrics, and calls the Bifrost chat completions endpoint. It saves the generated summary to `UserRecap.sessionSummary`.
 
-| Konfigurasi | Kegunaan |
+| Configuration | Purpose |
 | --- | --- |
-| `BIFROST_API_URL` | URL lengkap layanan chat completions |
-| `BIFROST_API_KEY` | Kunci layanan melalui konfigurasi server |
-| `BIFROST_MODEL` | Model yang diminta ke layanan |
-| `MODEL_API_URL` | Target terpisah untuk `scripts/test-llm.js` |
+| `BIFROST_API_URL` | Full chat completions URL |
+| `BIFROST_API_KEY` | Service key supplied through server configuration |
+| `BIFROST_MODEL` | Requested model |
+| `MODEL_API_URL` | Separate target for `scripts/test-llm.js` |
 
-Batas waktu fetch adalah 120 detik. Ringkasan memerlukan data biomekanik latihan. Hosting LLM lokal belum didokumentasikan sebagai jalur runtime repo ini. Untuk layanan yang dihosting sendiri, verifikasi kompatibilitas kontrak URL, autentikasi, dan respons sebelum mengarahkannya ke aplikasi. Lihat [Deployment](deployment.md).
+The fetch timeout is 120 seconds. The summary requires exercise biomechanics data. A supported local LLM deployment has yet to be documented. For self-hosting, verify URL, authentication, and response compatibility before pointing the application to the service. See [Deployment](deployment.md).

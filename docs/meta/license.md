@@ -1,5 +1,5 @@
 # License
 
-Checkout yang ditelaah belum memuat file `LICENSE` untuk STRAPS. Status lisensi dan pemegang hak untuk kode, logo, data, GIF, dan artefak model perlu dikonfirmasi kepada pengelola sebelum publikasi atau redistribusi.
+The reviewed checkout has no STRAPS `LICENSE` file. Confirm the license and rights holders for the code, logos, data, GIFs, and model artifacts with the maintainers before publishing or redistributing them.
 
-Lisensi paket pihak ketiga mengikuti ketentuan masing-masing paket. Lihat [Dependencies](dependencies.md) untuk lokasi metadata dan daftar komponen yang perlu ditinjau.
+Third-party dependencies follow their individual license terms. See [Dependencies](dependencies.md) for the inventory and metadata sources.

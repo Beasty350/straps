@@ -1,95 +1,95 @@
 # Deployment
 
-## Environment Requirement (Infrastruktur)
+## Infrastructure Requirements
 
-| Komponen | Versi / Requirement |
+| Component | Version or requirement |
 | --- | --- |
-| Node.js | ≥ 20.9.0 menurut paket Next.js terpasang. Dockerfile memakai `node:20-alpine`. |
-| npm | Mengikuti Node 20 |
+| Node.js | ≥ 20.9.0 for the installed Next.js version. The Dockerfile uses `node:20-alpine`. |
+| npm | Bundled with Node 20 |
 | PostgreSQL | 16 |
 | MongoDB | 6.0 |
-| Docker & Docker Compose | Versi terbaru |
-| Server | Linux (x86_64 atau ARM64) |
-| Browser klien | Chrome/Edge terbaru (Web Bluetooth); kamera; WebGL |
-| HTTPS | Wajib untuk Web Bluetooth dan akses kamera di luar `localhost` |
-| LLM | Endpoint chat completions Bifrost untuk ringkasan LLM |
-| SMTP | Relay email untuk OTP (default host Brevo) |
+| Docker & Docker Compose | Current version |
+| Server | Linux (x86_64 or ARM64) |
+| Client browser | Current Chrome or Edge for Web Bluetooth, plus camera access and WebGL |
+| HTTPS | Required for Web Bluetooth and camera access outside `localhost` |
+| LLM | Bifrost chat completions endpoint for LLM summaries |
+| SMTP | Email relay for OTPs (default host is Brevo) |
 
 ## Environment Variables
 
-| Variabel | Wajib | Fungsi |
+| Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | Ya | `postgresql://USER:PASS@HOST:5432/DB?schema=public` |
-| `MONGODB_URI` | Ya | `mongodb://USER:PASS@HOST:27017/straps_sensor_data?authSource=straps_sensor_data` |
-| `JWT_SECRET` | Ya | Kunci penandatangan JWT dan HMAC OTP. Buat dengan `openssl rand -base64 48` |
-| `COOKIE_SECURE` | Disarankan | `true` hanya bila situs memakai HTTPS |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Ya | Pengiriman OTP |
-| `MAIL_FROM` | Ya | Alamat pengirim |
-| `BIFROST_API_URL` | Untuk LLM | Endpoint chat completions |
-| `BIFROST_API_KEY` | Untuk LLM | Kunci API (**jangan di-hardcode**) |
-| `BIFROST_MODEL` | Untuk LLM | Mis. `gemma-4-12b-it-q8` |
-| `NEXT_PUBLIC_API_URL` | Opsional | Base URL API pada halaman yang membacanya. Nilai kosong memakai origin aplikasi. |
-| `MODEL_API_URL` | Khusus skrip uji | Endpoint yang dipanggil `scripts/test-llm.js`. |
+| `DATABASE_URL` | Yes | `postgresql://USER:PASS@HOST:5432/DB?schema=public` |
+| `MONGODB_URI` | Yes | `mongodb://USER:PASS@HOST:27017/straps_sensor_data?authSource=straps_sensor_data` |
+| `JWT_SECRET` | Yes | JWT signing and OTP HMAC key. Generate with `openssl rand -base64 48` |
+| `COOKIE_SECURE` | Recommended | `true` when the site uses HTTPS |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Yes | OTP delivery |
+| `MAIL_FROM` | Yes | Sender address |
+| `BIFROST_API_URL` | For LLM | Chat completions endpoint |
+| `BIFROST_API_KEY` | For LLM | API key supplied at runtime |
+| `BIFROST_MODEL` | For LLM | e.g. `gemma-4-12b-it-q8` |
+| `NEXT_PUBLIC_API_URL` | Optional | API base URL for pages that read it. An empty value uses the application origin. |
+| `MODEL_API_URL` | Test script only | Endpoint called by `scripts/test-llm.js`. |
 
-Route ringkasan membaca `BIFROST_API_URL` dan mengirim `BIFROST_API_KEY` sebagai header `x-api-key`.
+The summary route reads `BIFROST_API_URL` and sends `BIFROST_API_KEY` in the header `x-api-key`.
 
-Contoh `.env` (nilai fiktif):
+Example `.env` with placeholder values
 
 ```env
-DATABASE_URL="postgresql://straps_app:GANTI_PASSWORD@localhost:5432/straps_dev?schema=public"
-MONGODB_URI="mongodb://straps_app:GANTI_PASSWORD@localhost:27017/straps_sensor_data?authSource=straps_sensor_data"
-JWT_SECRET="isi-dengan-string-acak-panjang"
+DATABASE_URL="postgresql://straps_app:REPLACE_PASSWORD@localhost:5432/straps_dev?schema=public"
+MONGODB_URI="mongodb://straps_app:REPLACE_PASSWORD@localhost:27017/straps_sensor_data?authSource=straps_sensor_data"
+JWT_SECRET="replace-with-a-long-random-string"
 COOKIE_SECURE=false
 SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
 SMTP_USER=...
 SMTP_PASS=...
-MAIL_FROM="STRAPS <no-reply@domain-anda>"
+MAIL_FROM="STRAPS <no-reply@example.com>"
 BIFROST_API_URL=https://llm.example.com/v1/chat/completions
 BIFROST_API_KEY=...
 BIFROST_MODEL=gemma-4-12b-it-q8
 ```
 
-## Instalasi Local Development
+## Local Development Setup
 
 ```bash
-# 1. Ambil kode dan masuk ke folder aplikasi
+# 1. Get the code and enter the app directory
 cd straps
 
-# 2. Jalankan database (Postgres + Mongo) lewat Docker
+# 2. Start PostgreSQL and MongoDB with Docker
 docker compose up -d straps_postgres straps_mongo
 
-# 3. Buat akun straps_app di kedua database (lihat contoh di bawah)
-#    Siapkan .env dengan kredensial yang sama
+# 3. Create the straps_app accounts in both databases (see below)
+#    Prepare .env with matching credentials
 
-# 4. Pasang dependensi
+# 4. Install dependencies
 npm ci
 npm install --no-save --package-lock=false mongodb
 
-# 5. Generate Prisma Client dan buat tabel
+# 5. Generate Prisma Client and create the tables
 npx prisma generate
-npx prisma db push          # lihat catatan migrasi di bawah
+npx prisma db push          # see the migration note below
 
-# 6. (Opsional) isi data awal: DEMO-GUEST, C00001, U00001
+# 6. (Optional) seed these accounts: DEMO-GUEST, C00001, U00001
 npx prisma db seed
 
-# 7. Jalankan
+# 7. Start the app
 npm run dev                 # Next.js + Prisma Studio
 ```
 
-`mongodb` diperlukan oleh route recap, tetapi belum terdaftar di `package.json`. Perintah instalasi tambahan di atas berlaku untuk pengembangan lokal.
+The recap routes require `mongodb`, which is missing from `package.json`. The extra install command above is for local development.
 
-Aplikasi: http://localhost:3000 — Prisma Studio: http://localhost:5555.
+Open the app at http://localhost:3000 and Prisma Studio at http://localhost:5555.
 
-> **Catatan migrasi:** folder `prisma/migrations` tidak ditemukan di repository, sedangkan entrypoint Docker menjalankan `prisma migrate deploy`. Tanpa folder migrasi, perintah tersebut tidak membuat tabel. Pilihan: (a) buat migrasi dengan `npx prisma migrate dev --name init` lalu commit, atau (b) gunakan `prisma db push` saat inisialisasi. **[Verifikasi di lingkungan Anda]**
+The Docker entrypoint runs `prisma migrate deploy`. The checkout has no `prisma/migrations` folder, so that command creates no tables. Generate and commit a migration with `npx prisma migrate dev --name init`, or use `prisma db push` for development initialization. Verify in your environment.
 
-> **Catatan user database:** `docker-compose.yml` membuat user `admin` pada Postgres/Mongo, tetapi aplikasi memakai user `straps_app`. User dan database tersebut harus dibuat manual (atau melalui restore backup) sebelum web berjalan.
+Compose initializes the database administrator as `admin`. The app uses `straps_app`. Create the application accounts and database or restore them from backup before starting the web service.
 
-### Membuat user aplikasi (contoh)
+### Create Application Database Users
 
 ```sql
 -- PostgreSQL
-CREATE USER straps_app WITH PASSWORD 'GANTI_PASSWORD';
+CREATE USER straps_app WITH PASSWORD 'REPLACE_PASSWORD';
 GRANT ALL PRIVILEGES ON DATABASE straps_dev TO straps_app;
 \c straps_dev
 GRANT ALL ON SCHEMA public TO straps_app;
@@ -98,60 +98,60 @@ GRANT ALL ON SCHEMA public TO straps_app;
 ```js
 // MongoDB shell
 use straps_sensor_data
-db.createUser({ user: "straps_app", pwd: "GANTI_PASSWORD", roles: [{ role: "readWrite", db: "straps_sensor_data" }] })
+db.createUser({ user: "straps_app", pwd: "REPLACE_PASSWORD", roles: [{ role: "readWrite", db: "straps_sensor_data" }] })
 ```
 
-### Restore data dari backup
+### Restore Data from Backup
 
 ```bash
 psql -h 127.0.0.1 -U admin straps_dev < straps_postgres_backup.sql
 mongorestore --uri="mongodb://admin:PASS@127.0.0.1:27017/?authSource=admin" --archive=straps_mongo_backup.archive
 ```
 
-## Instalasi Production (Docker Compose)
+## Production Setup (Docker Compose)
 
-Layanan pada `docker-compose.yml`:
+Services defined in `docker-compose.yml`
 
-| Layanan | Image | Port | Catatan |
+| Service | Image | Port | Notes |
 | --- | --- | --- | --- |
-| `straps_postgres` | postgres:16-alpine | 127.0.0.1:5432 | Volume `postgres_data`; hanya lokal/SSH tunnel |
-| `straps_mongo` | mongo:6.0 | 127.0.0.1:27017 | Volume `mongo_data`; hanya lokal/SSH tunnel |
-| `straps_web` | build dari `Dockerfile` | 3000 | `restart: always`, depends_on kedua DB |
+| `straps_postgres` | postgres:16-alpine | 127.0.0.1:5432 | Volume `postgres_data`. Local or SSH tunnel access only |
+| `straps_mongo` | mongo:6.0 | 127.0.0.1:27017 | Volume `mongo_data`. Local or SSH tunnel access only |
+| `straps_web` | built from `Dockerfile` | 3000 | `restart: always`, depends on both databases |
 
-Langkah:
+Setup commands
 
 ```bash
-# 1. Siapkan server (Docker + Compose), clone kode
-# 2. Siapkan .env produksi (JANGAN commit) dan sesuaikan environment di compose
-# 3. Jalankan database, buat akun straps_app dan inisialisasi skema
+# 1. Set up Docker and Compose on the server and clone the code
+# 2. Prepare the untracked production .env and align the Compose environment
+# 3. Start the databases, create the straps_app accounts, and initialize the schema
 docker compose up -d straps_postgres straps_mongo
 
-# 4. Setelah prasyarat di bawah terpenuhi, bangun dan jalankan web
+# 4. After meeting the prerequisites below, build and start the web service
 docker compose up -d --build straps_web
 
-# 5. Periksa
+# 5. Check status and logs
 docker compose ps
 docker compose logs -f straps_web
 ```
 
-Dockerfile (multi-stage):
+Multi-stage Dockerfile
 
-| Stage | Tindakan |
+| Stage | Action |
 | --- | --- |
 | `deps` | `npm ci`, `prisma generate` |
-| `builder` | Salin sumber, `npm install mongodb zod ai ollama-ai-provider`, `npm run build` (`prisma generate && next build --webpack`), `npm prune --production` |
-| `runner` | User non-root `nextjs`, salin `.next`, `public`, `node_modules`, `prisma`, `.env`; entrypoint menjalankan `prisma migrate deploy` lalu `npm run start`; port 3000 |
+| `builder` | Copy the source, run `npm install mongodb zod ai ollama-ai-provider`, `npm run build` (`prisma generate && next build --webpack`), `npm prune --production` |
+| `runner` | Runs as `nextjs`, copies `.next`, `public`, `node_modules`, `prisma`, and `.env`. Entrypoint runs `prisma migrate deploy` then `npm run start` on port 3000. |
 
-### Prasyarat sebelum menjalankan web
+### Prerequisites Before Starting the Web Service
 
-- Siapkan akun aplikasi dan skema PostgreSQL. `depends_on` mengatur urutan start. Tunggu kedua database siap sebelum menginisialisasi skema.
-- Selaraskan kredensial Compose dan masukkan rahasia saat runtime. Dockerfile saat ini menyalin `.env` ke image. Perbaiki build sebelum menggunakan rahasia produksi atau memublikasikan image.
-- Entrypoint menjalankan `prisma migrate deploy` tanpa folder migrasi dan melanjutkan ke `npm run start` sekalipun perintah migrasi gagal. Periksa log startup dan skema secara terpisah.
-- Healthcheck memanggil `/api/health`. Route tersebut belum tersedia dan proxy dapat mengembalikan 401. Pemeriksaan sekarang hanya gagal bila `fetch` melempar error, sehingga HTTP 401/404 dapat tercatat sehat. Konfigurasikan endpoint health dan periksa status HTTP sebelum memakai healthcheck sebagai indikator kesiapan.
+- Prepare the application accounts and PostgreSQL schema. `depends_on` controls startup order. Wait for both databases before initializing the schema.
+- Align Compose credentials and inject secrets at runtime. The Dockerfile currently copies `.env` into the image. Fix the build before supplying production secrets or publishing the image.
+- The entrypoint runs `prisma migrate deploy` without a migrations folder and continues to `npm run start` even if migration fails. Check startup logs and schema readiness separately.
+- The health check calls `/api/health`. The route is missing and the proxy can return 401. The current probe fails only if `fetch` throws, so 401 or 404 can count as healthy. Configure a health endpoint and check HTTP status before relying on the probe for readiness.
 
 ### HTTPS & Reverse Proxy
 
-Pasang Nginx/Caddy di depan port 3000 dengan sertifikat TLS (mis. Let's Encrypt), lalu set `COOKIE_SECURE=true`. Contoh Nginx:
+Put Nginx or Caddy in front of port 3000 with a TLS certificate, then set `COOKIE_SECURE=true`. Example Nginx configuration
 
 ```nginx
 server {
@@ -160,49 +160,49 @@ server {
   ssl_certificate     /etc/letsencrypt/live/straps.example.com/fullchain.pem;
   ssl_certificate_key /etc/letsencrypt/live/straps.example.com/privkey.pem;
 
-  client_max_body_size 10m;   # payload recap bisa beberapa MB
+  client_max_body_size 10m;   # recap payloads can be several MB
 
   location / {
     proxy_pass http://127.0.0.1:3000;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_read_timeout 300s;  # ringkasan LLM sampai 300 detik
+    proxy_read_timeout 300s;  # allow up to 300 seconds for the LLM route
   }
 }
 ```
 
-`X-Forwarded-For` dipakai oleh rate limiter untuk mengenali IP klien.
+The rate limiter uses `X-Forwarded-For` to identify client IPs.
 
 ## CI/CD (GitHub Actions)
 
-Berkas: `.github/workflows/docker-arm64.yml`
+Workflow file `.github/workflows/docker-arm64.yml`
 
-| Item | Nilai |
+| Item | Value |
 | --- | --- |
-| Pemicu | Push ke `main`, atau manual (`workflow_dispatch`) |
-| Runner | `ubuntu-24.04-arm` (native ARM64, tanpa QEMU) |
-| Langkah | Checkout → Buildx → Login Docker Hub → Build & push |
+| Trigger | Push to `main` or manual dispatch (`workflow_dispatch`) |
+| Runner | `ubuntu-24.04-arm` (native ARM64, no QEMU) |
+| Steps | Checkout → Buildx → Login Docker Hub → Build & push |
 | Tag | `<user>/straps:latest`, `<user>/straps:arm64` |
 | Cache | GitHub Actions cache (`type=gha`) |
 | Secrets | `DOCKER_HUB_USERNAME`, `DOCKER_HUB_TOKEN` |
 
-Build workflow memerlukan perubahan pada Dockerfile karena checkout GitHub Actions tidak menyediakan `.env` yang diwajibkan oleh instruksi `COPY`. Contoh berikut berlaku setelah image berhasil dibangun dan database dapat dijangkau dari container.
+The workflow needs a Dockerfile change because the GitHub Actions checkout lacks the `.env` file required by `COPY`. Run the following after building the image and making the databases reachable from the container.
 
 ```bash
 docker pull <user>/straps:arm64
 docker run -d --name straps_web -p 3000:3000 --env-file .env <user>/straps:arm64
 ```
 
-> Karena `.env` di-`COPY` ke dalam image, hindari mem-push image yang berisi rahasia ke registry publik.
+Keep images containing secrets out of public registries. The current Dockerfile copies `.env` into the image.
 
-## Operasional
+## Operations
 
-| Tugas | Perintah |
+| Task | Command |
 | --- | --- |
-| Lihat log | `docker compose logs -f straps_web` |
-| Restart web | `docker compose restart straps_web` |
-| Update versi | `git pull && docker compose up -d --build straps_web` |
+| View logs | `docker compose logs -f straps_web` |
+| Restart web service | `docker compose restart straps_web` |
+| Update version | `git pull && docker compose up -d --build straps_web` |
 | Backup Postgres | `docker exec straps_postgres pg_dump -U admin straps_dev > backup.sql` |
 | Backup Mongo | `docker exec straps_mongo mongodump -u admin -p PASS --authenticationDatabase admin --archive > backup.archive` |
 | Prisma Studio | `npm run db:studio` |
@@ -210,29 +210,29 @@ docker run -d --name straps_web -p 3000:3000 --env-file .env <user>/straps:arm64
 ## Rollback Plan
 
 ```
-1. Sebelum deploy: backup Postgres dan Mongo (perintah di atas) dan catat tag image/commit yang berjalan.
-2. Jika versi baru bermasalah:
-   a. Kembalikan kode:     git checkout <commit-sebelumnya>
-      atau tarik tag lama: docker pull <user>/straps:<tag-lama>
-   b. Bangun ulang dan jalankan: docker compose up -d --build straps_web
-3. Jika perubahan skema database menyebabkan masalah:
-   a. Hentikan web:        docker compose stop straps_web
+1. Before deployment, back up PostgreSQL and MongoDB and record the running image tag and commit.
+2. If the new version fails:
+   a. Restore the code:     git checkout <previous-commit>
+      or pull the old tag: docker pull <user>/straps:<old-tag>
+   b. Rebuild and start: docker compose up -d --build straps_web
+3. If a database schema change caused the failure:
+   a. Stop the web service:        docker compose stop straps_web
    b. Restore Postgres:    psql ... < backup.sql
    c. Restore Mongo:       mongorestore --archive=backup.archive --drop
-   d. Jalankan versi kode lama yang sesuai skema tersebut.
-4. Verifikasi: login, buka /client, jalankan satu sesi singkat, cek recap tersimpan.
+   d. Run the previous code version that matches the restored schema.
+4. Verify by signing in, opening /client, running a short session, and confirming that the recap is saved.
 ```
 
 ## Troubleshooting Deployment
 
-| Gejala | Penyebab | Solusi |
+| Symptom | Cause | Solution |
 | --- | --- | --- |
-| Login sukses tapi tidak "menempel" | `COOKIE_SECURE=true` di HTTP | Pakai HTTPS atau set false |
-| `JWT_SECRET is not set` | Variabel kosong | Isi `.env` dan restart |
-| Tabel tidak ada | Tidak ada migrasi / belum `db push` | Lihat catatan migrasi |
-| Web tidak bisa konek DB | User `straps_app` belum dibuat / host salah | Buat user, cek `DATABASE_URL` memakai nama service (`straps_postgres`) |
-| Container sehat tetapi aplikasi gagal | Healthcheck mengabaikan status HTTP | Periksa log startup, skema, dan respons HTTP |
-| OTP tidak terkirim | SMTP salah | Cek `SMTP_*`, lihat log `[mailer]` |
-| Ringkasan LLM timeout | Endpoint lambat/tidak terjangkau | Cek `BIFROST_*`, perbesar `proxy_read_timeout` |
-| Build gagal karena Prisma client | `generate` belum dijalankan | `npx prisma generate` |
-| Kamera/BLE tidak bisa dipakai | Bukan HTTPS | Pasang TLS |
+| Login succeeds but the session does not persist | `COOKIE_SECURE=true` over HTTP | Use HTTPS or set false for local HTTP |
+| `JWT_SECRET is not set` | Missing variable | Set the value in `.env` and restart |
+| Tables are missing | No migrations or schema push | See the migration note |
+| Web service cannot reach the database | Missing `straps_app` account or incorrect host | Create the account and check that `DATABASE_URL` uses the service name (`straps_postgres`) |
+| Container appears healthy but the app fails | Probe ignores HTTP status | Check startup logs, schema, and HTTP response |
+| OTP email is missing | SMTP misconfigured | Check `SMTP_*` and the `[mailer]` logs |
+| LLM summary times out | Endpoint slow or unreachable | Check `BIFROST_*` and adjust `proxy_read_timeout` |
+| Build fails on Prisma Client | `generate` has not run | `npx prisma generate` |
+| Camera or BLE is unavailable | Insecure context | Configure TLS |

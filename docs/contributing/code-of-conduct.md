@@ -1,10 +1,10 @@
 # Code of Conduct
 
-Pedoman kontribusi ini berlaku untuk diskusi kode, review, dan kolaborasi riset STRAPS.
+These guidelines apply to code discussions, reviews, and research collaboration on STRAPS.
 
-- Berkomunikasi dengan hormat dan berikan kritik yang spesifik terhadap pekerjaan.
-- Jaga kerahasiaan peserta, catatan klinis, rekaman, dan hasil pengukuran.
-- Dokumentasikan sumber data, izin penggunaan, metode evaluasi, dan keterbatasan klaim.
-- Sampaikan konflik kepentingan atau masalah perilaku kepada pengelola repo melalui kanal privat yang disepakati.
+- Communicate respectfully and give specific feedback about the work.
+- Protect participant identities, clinical records, recordings, and measurements.
+- Document data sources, usage permissions, evaluation methods, and limits on claims.
+- Report conflicts of interest or conduct concerns through a private channel agreed with maintainers.
 
-Nama kontak pelaporan dan prosedur eskalasi menunggu penetapan pengelola.
+A reporting contact and escalation process are pending maintainer approval.
